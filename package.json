@@ -1,0 +1,20 @@
+{
+  "name": "neon-hop-runner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D Endless Tile Runner Game built with Three.js, Tailwind CSS, and CrazyGames SDK v3",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "tailwindcss": "^4.0.0",
+    "vite": "^6.0.0"
+  }
+}
