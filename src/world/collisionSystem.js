@@ -1,7 +1,8 @@
 import { GAME_CONFIG } from '../config/gameConfig.js';
 
 /**
- * Handles tile landing/support checks and precision evaluation (PERFECT vs GREAT).
+ * Handles accurate rounded-rectangle vs circular-footprint tile collision
+ * and landing precision evaluation (PERFECT vs GREAT).
  */
 export class CollisionSystem {
   constructor(tilePool, particleSystem) {
@@ -10,39 +11,75 @@ export class CollisionSystem {
   }
 
   /**
+   * Checks whether the player's circular landing footprint overlaps the visible
+   * rounded-rectangle surface (body + neon rim) of a tile.
+   */
+  _isOverlappingTile(px, pz, tile) {
+    const rim = GAME_CONFIG.TILE_RIM_HALF_EXTENT;
+    const cornerR = GAME_CONFIG.TILE_CORNER_RADIUS;
+    const footR = GAME_CONFIG.PLAYER_FOOT_RADIUS;
+
+    const halfW = tile.width * 0.5 + rim;
+    const halfL = tile.length * 0.5 + rim;
+
+    const innerHalfW = Math.max(0, halfW - cornerR);
+    const innerHalfL = Math.max(0, halfL - cornerR);
+
+    const dx = Math.max(0, Math.abs(px - tile.x) - innerHalfW);
+    const dz = Math.max(0, Math.abs(pz - tile.z) - innerHalfL);
+
+    const maxAllowedDist = cornerR + footR;
+    return dx * dx + dz * dz <= maxAllowedDist * maxAllowedDist;
+  }
+
+  /**
+   * Finds the tile best supporting the player at (px, pz), preferring closest center
+   * when footprints overlap two adjacent tiles simultaneously.
+   */
+  _findSupportingTile(px, pz) {
+    const tiles = this.tilePool.activeTiles;
+    let bestTile = null;
+    let bestDistSq = Infinity;
+
+    for (let i = 0; i < tiles.length; i++) {
+      const tile = tiles[i];
+      if (this._isOverlappingTile(px, pz, tile)) {
+        const dx = px - tile.x;
+        const dz = pz - tile.z;
+        const dSq = dx * dx + dz * dz;
+        if (dSq < bestDistSq) {
+          bestDistSq = dSq;
+          bestTile = tile;
+        }
+      }
+    }
+    return bestTile;
+  }
+
+  /**
    * Checks whether the player is supported by or landing on any active tile.
-   * Returns { landedTile, isPerfect, supported }.
+   * Returns { landedTile, firstHit, isPerfect, supported }.
    */
   resolveTileSupport(player, prevY) {
     const px = player.position.x;
     const py = player.position.y;
     const pz = player.position.z;
     const topY = GAME_CONFIG.TILE_TOP_Y;
-    const pad = GAME_CONFIG.TILE_EDGE_FORGIVENESS;
 
-    const tiles = this.tilePool.activeTiles;
-    let supportingTile = null;
+    const supportingTile = this._findSupportingTile(px, pz);
 
-    for (let i = 0; i < tiles.length; i++) {
-      const tile = tiles[i];
-      const halfW = tile.width * 0.5 + pad;
-      const halfL = tile.length * 0.5 + pad;
-
-      if (Math.abs(px - tile.x) <= halfW && Math.abs(pz - tile.z) <= halfL) {
-        supportingTile = tile;
-        break;
+    // Stay grounded while supported; only start falling if genuinely unsupported
+    if (player.isGrounded) {
+      if (!supportingTile) {
+        player.isGrounded = false;
+        return { landedTile: null, firstHit: false, isPerfect: false, supported: false };
       }
+      return { landedTile: null, firstHit: false, isPerfect: false, supported: true };
     }
 
-    // If player was grounded and stepped off the tile edge -> start falling
-    if (player.isGrounded && !supportingTile) {
-      player.isGrounded = false;
-      return { landedTile: null, isPerfect: false, supported: false };
-    }
-
-    // If player is falling and crosses the tile top plane -> land on tile!
+    // Airborne & descending across the tile top plane -> accurate landing!
     if (!player.isGrounded && player.velocity.y <= 0 && supportingTile) {
-      if (prevY >= topY - 0.35 && py <= topY + 0.14) {
+      if (prevY >= topY - 0.24 && py <= topY + 0.1) {
         const distFromCenter = Math.hypot(px - supportingTile.x, pz - supportingTile.z);
         const isPerfect =
           supportingTile.span === 1
@@ -71,17 +108,11 @@ export class CollisionSystem {
       }
     }
 
-    // Running smoothly across a multi-tile runway without jumping
-    if (player.isGrounded && supportingTile && !supportingTile.hit) {
-      this.tilePool.triggerHitEffect(supportingTile, false);
-      return {
-        landedTile: supportingTile,
-        firstHit: true,
-        isPerfect: false,
-        supported: true,
-      };
-    }
-
-    return { landedTile: null, firstHit: false, isPerfect: false, supported: Boolean(supportingTile) };
+    return {
+      landedTile: null,
+      firstHit: false,
+      isPerfect: false,
+      supported: Boolean(supportingTile),
+    };
   }
 }

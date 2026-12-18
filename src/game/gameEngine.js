@@ -94,6 +94,7 @@ export class GameEngine {
     clearTimeout(this.gameOverDelayTimer);
     clearTimeout(this.goBannerTimer);
     this.state = STATE.MENU;
+    this.player.setInputEnabled(false);
     this.player.reset();
     this.particleSystem.clear();
     this.worldGenerator.reset();
@@ -115,6 +116,7 @@ export class GameEngine {
     clearTimeout(this.goBannerTimer);
     audioManager.unlock();
     this.scoreManager.resetRun();
+    this.player.setInputEnabled(false);
     this.player.reset();
     this.particleSystem.clear();
     this.worldGenerator.reset();
@@ -137,6 +139,7 @@ export class GameEngine {
   _beginGameplayAfterCountdown() {
     this.state = STATE.PLAYING;
     this.player.clearPendingInputs();
+    this.player.setInputEnabled(true);
     this.ui.showCountdownStep('GO!', true);
     audioManager.playCountdownTick(true);
     crazyGamesSdk.gameplayStart();
@@ -150,6 +153,7 @@ export class GameEngine {
   pauseGame() {
     if (this.state !== STATE.PLAYING) return;
     this.state = STATE.PAUSED;
+    this.player.setInputEnabled(false);
     this.ui.showPauseScreen(true);
     crazyGamesSdk.gameplayStop();
   }
@@ -159,6 +163,7 @@ export class GameEngine {
     audioManager.unlock();
     this.lastTime = performance.now();
     this.state = STATE.PLAYING;
+    this.player.setInputEnabled(true);
     this.ui.showPauseScreen(false);
     crazyGamesSdk.gameplayStart();
   }
@@ -174,6 +179,7 @@ export class GameEngine {
   _triggerGameOver() {
     if (this.player.isDead) return;
     this.player.isDead = true;
+    this.player.setInputEnabled(false);
     this.ui.clearCallouts();
     this.ui.hideCountdown();
     this.particleSystem.emitLandingBurst(

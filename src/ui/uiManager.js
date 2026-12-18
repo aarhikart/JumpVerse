@@ -16,6 +16,7 @@ export class UIManager {
       hudBest: document.getElementById('hud-best'),
       hudDiamonds: document.getElementById('hud-diamonds'),
       hudHint: document.getElementById('hud-hint'),
+      mobileControls: document.getElementById('mobile-controls'),
       calloutContainer: document.getElementById('callout-container'),
       countdownOverlay: document.getElementById('countdown-overlay'),
       countdownText: document.getElementById('countdown-text'),
@@ -239,6 +240,9 @@ export class UIManager {
     this.el.hudDiamondsPill.classList.toggle('flex', visible);
     this.el.btnPause.classList.toggle('hidden', !visible);
     this.el.btnPause.classList.toggle('flex', visible);
+    if (this.el.mobileControls) {
+      this.el.mobileControls.classList.toggle('hidden', !visible);
+    }
     if (!visible) {
       clearTimeout(this.hintTimer);
       this.el.hudHint.classList.add('hidden');

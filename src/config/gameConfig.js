@@ -4,20 +4,21 @@
 export const GAME_CONFIG = {
   // Player lateral bounds and lane coordinates
   LANE_POSITIONS: [-2.35, 0, 2.35],
-  MAX_X: 3.15,
-  LATERAL_SPEED: 9.8,
-  SWIPE_STEP: 2.35,
+  MAX_X: 4.5,
+  MOVE_ON_TILE_SPEED: 4.8,
+  MOVE_ON_TILE_ACCEL: 24.0,
+  LATERAL_JUMP_SPEED: 3.55,
+  AIR_STEER_ACCEL: 16.0,
 
-  // Forward speed & progressive difficulty (gentle start, gradual increments)
-  BASE_FORWARD_SPEED: 5.8,
-  MAX_FORWARD_SPEED: 14.5,
-  SPEED_INCREMENT_PER_SCORE: 0.0065,
-
-  // Jump & gravity physics
-  GRAVITY: -36.0,
-  JUMP_VELOCITY: 13.4,
-  COYOTE_TIME: 0.14,
-  JUMP_BUFFER_TIME: 0.15,
+  // Tile-to-tile jump speeds & realistic gravity
+  BASE_JUMP_FORWARD_SPEED: 5.4,
+  SHORT_JUMP_FORWARD_SPEED: 3.7,
+  LONG_JUMP_FORWARD_BOOST: 0.75,
+  GRAVITY: -34.0,
+  JUMP_HOLD_GRAVITY_SCALE: 0.62,
+  MAX_JUMP_HOLD_TIME: 0.22,
+  JUMP_VELOCITY: 11.8,
+  JUMP_BUFFER_TIME: 0.08,
   FALL_GAME_OVER_Y: -2.25,
   FLOOR_Y: -2.85,
 
@@ -26,7 +27,9 @@ export const GAME_CONFIG = {
   TILE_HEIGHT: 0.34,
   TILE_WIDTH: 2.1,
   TILE_LENGTH: 2.25,
-  TILE_EDGE_FORGIVENESS: 0.2,
+  TILE_RIM_HALF_EXTENT: 0.06,
+  TILE_CORNER_RADIUS: 0.28,
+  PLAYER_FOOT_RADIUS: 0.32,
   TILE_PERFECT_RADIUS: 0.58,
   TILE_POOL_SIZE: 54,
   SPAWN_AHEAD_DISTANCE: 68,

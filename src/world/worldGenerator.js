@@ -20,12 +20,12 @@ export class WorldGenerator {
     this.lastLaneIndex = 1;
     this.stepCount = 0;
 
-    // Safe starting runway: 3-wide platform + 2 center tiles so player always starts smoothly
+    // Safe starting runway: 3-wide platform + spaced hops so every jump lands cleanly
     const startTile = this.tilePool.acquire(0, 0, 3, true);
     this.tilePool.triggerHitEffect(startTile, false);
-    this.tilePool.acquire(0, -2.5, 3, false);
-    this.tilePool.acquire(0, -5.0, 1, false);
-    this.nextSpawnZ = -8.35;
+    this.tilePool.acquire(0, -3.55, 3, false);
+    this.tilePool.acquire(0, -7.15, 1, false);
+    this.nextSpawnZ = -10.8;
 
     this.generateAhead(0, 0);
   }
@@ -43,11 +43,11 @@ export class WorldGenerator {
   }
 
   _spawnNextPattern(currentScore) {
-    const difficulty = Math.min(1, currentScore / 700);
+    const difficulty = Math.min(1, currentScore / 650);
     const lanes = GAME_CONFIG.LANE_POSITIONS;
 
-    // Compute fair gap scaled smoothly from calm start speed up to faster speeds
-    const baseGap = 1.55 + difficulty * 1.85; // center-to-center ~3.80 to 5.65
+    // Fair tile-to-tile spacing reachable with standard tap jump (3.75u) and long hold jump (~5.1u)
+    const baseGap = 1.35 + difficulty * 0.9; // center-to-center ~3.60 to 4.50
     const stepDistance = GAME_CONFIG.TILE_LENGTH + baseGap;
 
     this.stepCount += 1;
@@ -115,10 +115,10 @@ export class WorldGenerator {
       return;
     }
 
-    // Pattern D: Classic rhythmic single stepping stone (adjacent or same lane, never impossible 2-lane jump when fast)
+    // Pattern D: Classic rhythmic single stepping stone (adjacent or same lane so every hop is fair)
     let nextLane;
-    if (difficulty > 0.35 && Math.random() < 0.25 && this.lastLaneIndex !== 1) {
-      // Allow cross-gap lane switch only moderately, still well within lateral speed reach
+    if (difficulty > 0.45 && Math.random() < 0.16 && this.lastLaneIndex !== 1) {
+      // Occasional wide cross-lane leap reachable with long jump / mid-air steer
       nextLane = this.lastLaneIndex === 0 ? 2 : 0;
     } else {
       nextLane = this._pickAdjacentLane(this.lastLaneIndex);

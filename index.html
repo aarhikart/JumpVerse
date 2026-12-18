@@ -306,13 +306,73 @@
         </div>
       </section>
 
-      <!-- Subtle bottom touch hint on first seconds of mobile gameplay -->
-      <footer class="w-full flex justify-center pb-3 sm:pb-4 pointer-events-none">
+      <!-- Mobile On-Screen Directional Controls + Subtle Bottom Hint -->
+      <footer class="relative w-full flex flex-col items-center pb-3 sm:pb-4 pointer-events-none">
         <div
           id="hud-hint"
-          class="hidden px-4 py-1.5 rounded-full bg-slate-950/50 border border-white/10 text-[11px] sm:text-xs text-cyan-100/80 backdrop-blur-sm transition-opacity duration-500"
+          class="hidden absolute bottom-full mb-2 px-4 py-1.5 rounded-full bg-slate-950/50 border border-white/10 text-[11px] sm:text-xs text-cyan-100/80 backdrop-blur-sm transition-opacity duration-500 whitespace-nowrap"
         >
           Swipe / Drag to steer • Tap or Space to Jump
+        </div>
+
+        <div
+          id="mobile-controls"
+          class="hidden mobile-controls-wrap pointer-events-auto select-none"
+          aria-label="Directional Controls"
+        >
+          <div class="grid grid-cols-3 grid-rows-3 gap-1.5 w-[168px] h-[168px] items-center justify-items-center">
+            <div></div>
+            <button
+              id="btn-dir-up"
+              type="button"
+              data-dir="up"
+              aria-label="Move Forward"
+              class="mobile-dpad-btn glass-btn w-13 h-13 rounded-2xl flex items-center justify-center text-cyan-100"
+            >
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 12 9 6 15" />
+              </svg>
+            </button>
+            <div></div>
+
+            <button
+              id="btn-dir-left"
+              type="button"
+              data-dir="left"
+              aria-label="Move Left"
+              class="mobile-dpad-btn glass-btn w-13 h-13 rounded-2xl flex items-center justify-center text-cyan-100"
+            >
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <div class="w-4 h-4 rounded-full bg-cyan-300/20 border border-cyan-300/30"></div>
+            <button
+              id="btn-dir-right"
+              type="button"
+              data-dir="right"
+              aria-label="Move Right"
+              class="mobile-dpad-btn glass-btn w-13 h-13 rounded-2xl flex items-center justify-center text-cyan-100"
+            >
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+
+            <div></div>
+            <button
+              id="btn-dir-down"
+              type="button"
+              data-dir="down"
+              aria-label="Move Backward"
+              class="mobile-dpad-btn glass-btn w-13 h-13 rounded-2xl flex items-center justify-center text-cyan-100"
+            >
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div></div>
+          </div>
         </div>
       </footer>
     </div>
